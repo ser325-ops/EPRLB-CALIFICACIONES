@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro de Calificaciones</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f3f4f6;
+    }
+    #students-table tr:nth-child(even) {
+      background-color: #f3f4f6; /* Un gris un poco más oscuro */
+    }
+     #students-table tr:nth-child(odd) {
+      background-color: #ffffff;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-6">
+  <div class="max-w-6xl mx-auto bg-white shadow-xl rounded-2xl p-6">
+    <div class="flex justify-between items-center mb-4">
+        <p class="text-xs text-gray-500">Creado por: Lic. Sergio Adrián Briseño Nápoles</p>
+        <button id="settings-btn" class="p-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg shadow-md" title="Configuración Avanzada">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+        </button>
+    </div>
+    <header class="bg-blue-600 p-4 text-white rounded-xl mb-2 relative">
+      <div class="text-center">
+        <h1 class="text-3xl font-bold">Registro de Calificaciones</h1>
+        <p class="text-blue-200">Preparatoria Regional De La Barca<br>Responsable De Tutorías</p>
+      </div>
+    </header>
+    <div id="date-range-status" class="text-center text-sm text-gray-600 mb-4 font-medium"></div>
+
+    <div class="flex flex-col sm:flex-row gap-6 mb-4">
+      <div class="flex-1">
+        <label class="block text-sm font-medium text-gray-700">Semestre</label>
+        <select id="semester-filter" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+          <option value="">Seleccionar</option>
+          <option value="1">Primer semestre</option>
+          <option value="2">Segundo semestre</option>
+          <option value="3">Tercer semestre</option>
+          <option value="4">Cuarto semestre</option>
+          <option value="5">Quinto semestre</option>
+          <option value="6">Sexto semestre</option>
+        </select>
+      </div>
+      <div class="flex-1 flex items-end gap-2">
+        <div class="w-full">
+            <label class="block text-sm font-medium text-gray-700">Grupo</label>
+            <select id="group-filter" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+              <option value="">Seleccionar grupo</option>
+            </select>
+        </div>
+      </div>
+      <div class="flex-1">
+        <label class="block text-sm font-medium text-gray-700">Materia</label>
+        <select id="subject-filter" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+          <option value="">Seleccionar materia</option>
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <div id="tutor-display" class="text-md font-semibold text-gray-800 mb-2 hidden"></div>
+      <h2 class="text-xl font-semibold mb-2">Alumnos</h2>
+      
+      <div id="stats-container" class="hidden mb-4 p-4 bg-gray-50 rounded-lg grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+        <div>
+            <p class="text-sm text-gray-500">Promedio</p>
+            <p id="stats-avg" class="text-2xl font-bold text-blue-600">0</p>
+        </div>
+        <div>
+            <p class="text-sm text-gray-500">Aprobados</p>
+            <div class="flex items-baseline justify-center gap-2">
+                <p id="stats-passing" class="text-2xl font-bold text-green-600">0</p>
+                <span id="stats-passing-pct" class="text-sm font-medium text-gray-500">(0%)</span>
+            </div>
+        </div>
+        <div>
+            <p class="text-sm text-gray-500">Reprobados</p>
+            <div class="flex items-baseline justify-center gap-2">
+                <p id="stats-failing" class="text-2xl font-bold text-red-600">0</p>
+                <span id="stats-failing-pct" class="text-sm font-medium text-gray-500">(0%)</span>
+            </div>
+        </div>
+        <div>
+            <p class="text-sm text-gray-500">Sin Derecho (SD)</p>
+            <div class="flex items-baseline justify-center gap-2">
+                <p id="stats-sd" class="text-2xl font-bold text-yellow-600">0</p>
+                <span id="stats-sd-pct" class="text-sm font-medium text-gray-500">(0%)</span>
+            </div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200 border rounded-lg">
+          <thead class="bg-gray-100">
+            <tr>
+              <th class="px-4 py-2 text-left text-sm font-semibold text-gray-600 w-16">#</th>
+              <th class="px-4 py-2 text-left text-sm font-semibold text-gray-600">Alumno</th>
+              <th class="px-4 py-2 text-left text-sm font-semibold text-gray-600">Calificación</th>
+            </tr>
+          </thead>
+          <tbody id="students-table" class="bg-white"></tbody>
+        </table>
+      </div>
+      <div class="mt-4 text-center">
+        <button id="save-all-btn" class="bg-green-600 text-white font-bold py-2 px-6 rounded-lg shadow-md hidden">Guardar todas las calificaciones</button>
+      </div>
+    </div>
+
+    <div id="message-box" class="hidden mt-6 p-4 rounded-lg bg-green-100 text-green-700 font-semibold text-center"></div>
+  </div>
+  
+  <div id="super-password-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 h-full w-full flex items-center justify-center z-50 p-12">
+      <div class="relative mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+        <button id="cancel-super-delete-btn" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+        <div class="mt-3 text-center">
+          <h3 class="text-lg leading-6 font-medium text-gray-900">¡ADVERTENCIA! BORRADO TOTAL</h3>
+          <div class="mt-2 px-7 py-3">
+            <p class="text-sm text-gray-500 mb-4">Está a punto de borrar <strong class="text-red-600">TODAS LAS CALIFICACIONES DE TODOS LOS GRUPOS</strong>. Esta acción es irreversible. <br><br>Ingrese la contraseña para confirmar.</p>
+            <div class="relative">
+                <input type="password" id="super-password-input" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm pr-10" placeholder="Contraseña de borrado total">
+                <button type="button" id="toggle-super-password" class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500"></button>
+            </div>
+            <p id="super-password-error" class="text-red-500 text-sm mt-2 hidden">Contraseña incorrecta.</p>
+          </div>
+          <div class="items-center px-4 py-3">
+            <button id="confirm-super-delete-btn" class="w-full px-4 py-2 bg-black text-white rounded-md">Confirmar Borrado Total</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="settings-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 h-full w-full flex items-center justify-center z-40 p-12">
+        <div class="relative mx-auto p-5 border w-auto max-w-md shadow-lg rounded-md bg-white">
+             <button id="close-settings-btn" class="absolute top-4 right-4 p-1 bg-gray-100 rounded-full text-gray-500 hover:bg-gray-200 hover:text-gray-700">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <div class="mt-3">
+                <h3 class="text-lg leading-6 font-medium text-gray-900 text-center mb-4">Configuración Avanzada</h3>
+                <div class="max-h-96 overflow-y-auto pr-2">
+                    <div class="px-7 py-5 text-left border-b border-t">
+                        <p class="text-md font-medium text-gray-800">Asignar Docente Tutor</p>
+                        <p class="text-sm text-gray-500 mb-4">Asigne un docente tutor a cada grupo regular.</p>
+                        <button id="trigger-assign-tutor-btn" class="w-full mt-4 px-4 py-2 bg-purple-600 text-white rounded-md">Asignar Tutores</button>
+                    </div>
+                    
+                    <div class="px-7 py-5 text-left border-b">
+                        <p class="text-md font-medium text-gray-800">Periodo de Calificaciones</p>
+                        <p class="text-sm text-gray-500 mb-4">Establezca un rango de fechas para permitir el registro de calificaciones.</p>
+                        <button id="trigger-date-range-btn" class="w-full mt-4 px-4 py-2 bg-blue-600 text-white rounded-md">Configurar Periodo</button>
+                    </div>
+
+                    <div class="px-7 py-5 text-left border-b">
+                        <p class="text-md font-medium text-gray-800">Copia de Seguridad</p>
+                        <p class="text-sm text-gray-500 mb-4">Descargue una copia de toda la base de datos en formato Excel.</p>
+                        <button id="trigger-download-btn" class="w-full mt-4 px-4 py-2 bg-green-600 text-white rounded-md">Descargar Copia (Excel)</button>
+                    </div>
+
+                    <div class="px-7 py-5 text-left">
+                         <p class="text-md font-medium text-gray-800">Borrado Total de Ciclo</p>
+                         <p class="text-sm text-gray-500 mb-4">Esta acción borra <strong class="text-red-600">TODAS</strong> las calificaciones de forma irreversible.</p>
+                         <button id="trigger-super-delete-btn" class="w-full mt-4 px-4 py-2 bg-red-700 text-white rounded-md">Iniciar Borrado Total de Ciclo</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="date-range-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 h-full w-full flex items-center justify-center z-50 p-12">
+        <div class="relative mx-auto p-5 border w-auto max-w-md shadow-lg rounded-md bg-white">
+            <button id="cancel-date-range-btn" class="absolute top-4 right-4 p-1 bg-gray-100 rounded-full text-gray-500 hover:bg-gray-200 hover:text-gray-700">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <div class="mt-3 text-center">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">Configurar Periodo de Calificaciones</h3>
+                <div class="mt-4 px-7 py-3">
+                    <p class="text-sm text-gray-500 mb-4">Establezca un rango de fechas para permitir el registro de calificaciones. Fuera de este periodo, no se podrán guardar cambios.</p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <div class="flex-1">
+                            <label for="start-date-input" class="block text-sm font-medium text-gray-700 text-left">Fecha de Inicio</label>
+                            <input type="date" id="start-date-input" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                        </div>
+                        <div class="flex-1">
+                            <label for="end-date-input" class="block text-sm font-medium text-gray-700 text-left">Fecha de Fin</label>
+                            <input type="date" id="end-date-input" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm">
+                        </div>
+                    </div>
+                     <div class="mt-4">
+                        <label for="date-range-password-input" class="block text-sm font-medium text-gray-700 text-left">Contraseña</label>
+                        <div class="relative">
+                            <input type="password" id="date-range-password-input" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm pr-10" placeholder="Contraseña para activar">
+                            <button type="button" id="toggle-date-range-password" class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500"></button>
+                        </div>
+                     </div>
+                     <p id="date-range-error" class="text-red-500 text-sm mt-2 hidden">Contraseña o fechas incorrectas.</p>
+                </div>
+                <div class="items-center px-4 py-3 flex justify-between w-full">
+                    <button id="delete-date-range-btn" class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700">Eliminar Periodo</button>
+                    <button id="save-date-range-btn" class="px-4 py-2 bg-blue-600 text-white rounded-md">Guardar Periodo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="download-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 h-full w-full flex items-center justify-center z-50 p-12">
+        <div class="relative mx-auto p-5 border w-auto max-w-md shadow-lg rounded-md bg-white">
+            <button id="cancel-download-btn" class="absolute top-4 right-4 p-1 bg-gray-100 rounded-full text-gray-500 hover:bg-gray-200 hover:text-gray-700">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <div class="mt-3 text-center">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">Descargar Copia de Seguridad</h3>
+                <div class="mt-4 px-7 py-3 text-left">
+                    <p class="text-sm text-gray-500 mb-4">Seleccione el parcial para nombrar el archivo y escriba la contraseña para iniciar la descarga.</p>
+                    
+                    <div class="space-y-2 mb-4">
+                        <p class="text-sm font-medium text-gray-700">Seleccionar Parcial:</p>
+                        <div class="flex items-center gap-4">
+                           <div class="flex items-center">
+                                <input id="partial-1" name="partial" type="radio" value="Primer_Parcial" class="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                                <label for="partial-1" class="ml-2 block text-sm text-gray-900">Primer Parcial</label>
+                            </div>
+                            <div class="flex items-center">
+                                <input id="partial-2" name="partial" type="radio" value="Segundo_Parcial" class="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500">
+                                <label for="partial-2" class="ml-2 block text-sm text-gray-900">Segundo Parcial</label>
+                            </div>
+                        </div>
+                    </div>
+
+                     <div class="mt-4">
+                        <label for="download-password-input" class="block text-sm font-medium text-gray-700">Contraseña de Descarga</label>
+                        <div class="relative">
+                            <input type="password" id="download-password-input" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm pr-10" placeholder="Contraseña para descargar">
+                            <button type="button" id="toggle-download-password" class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500"></button>
+                        </div>
+                     </div>
+                     <p id="download-error" class="text-red-500 text-sm mt-2 hidden">Contraseña o selección incorrecta.</p>
+                </div>
+                <div class="items-center px-4 py-3">
+                    <button id="confirm-download-btn" class="w-full px-4 py-2 bg-green-600 text-white rounded-md">Descargar Archivo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="stats-report-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 h-full w-full flex items-center justify-center z-50 p-12">
+        <div class="relative mx-auto p-5 border w-auto max-w-2xl shadow-lg rounded-md bg-white">
+            <button id="cancel-stats-report-btn" class="absolute top-4 right-4 p-1 bg-gray-100 rounded-full text-gray-500 hover:bg-gray-200 hover:text-gray-700">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <div class="mt-3">
+                <h3 class="text-lg leading-6 font-medium text-gray-900 text-center">Generar Reporte de Estadísticas</h3>
+                <div id="report-selection-container" class="mt-4 px-2 py-3 max-h-96 overflow-y-auto space-y-4">
+                    <!-- Contenido se genera dinámicamente -->
+                </div>
+                <div class="items-center px-4 py-3 mt-4">
+                     <button id="confirm-stats-report-btn" class="w-full px-4 py-2 bg-teal-600 text-white rounded-md">Generar y Descargar Reporte</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="assign-tutor-password-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 h-full w-full flex items-center justify-center z-60 p-12">
+        <div class="relative mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <button id="cancel-assign-tutor-password-btn" class="absolute top-4 right-4 p-1 bg-gray-100 rounded-full text-gray-500 hover:bg-gray-200 hover:text-gray-700">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+            <div class="mt-3 text-center">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">Asignar Tutores</h3>
+                <div class="mt-2 px-7 py-3">
+                    <p class="text-sm text-gray-500 mb-4">Ingrese la contraseña para acceder al menú de asignación de tutores.</p>
+                    <div class="relative">
+                        <input type="password" id="assign-tutor-password-input" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm pr-10" placeholder="Contraseña de acceso">
+                        <button type="button" id="toggle-assign-tutor-password" class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500"></button>
+                    </div>
+                    <p id="assign-tutor-password-error" class="text-red-500 text-sm mt-2 hidden">Contraseña incorrecta.</p>
+                </div>
+                <div class="items-center px-4 py-3">
+                    <button id="confirm-assign-tutor-password-btn" class="w-full px-4 py-2 bg-purple-600 text-white rounded-md">Acceder</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="assign-tutor-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 h-full w-full flex items-center justify-center z-50 p-12">
+        <div class="relative mx-auto p-5 border w-full max-w-xl shadow-lg rounded-md bg-white">
+            <button id="cancel-assign-tutor-btn" class="absolute top-4 right-4 p-1 bg-gray-100 rounded-full text-gray-500 hover:bg-gray-200 hover:text-gray-700">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+            <div class="mt-3">
+                <h3 class="text-lg leading-6 font-medium text-gray-900 text-center">Asignar Docente Tutor por Grupo</h3>
+                <div id="tutor-assignment-list" class="mt-4 px-2 py-3 max-h-96 overflow-y-auto space-y-4">
+                    <!-- Contenido se genera dinámicamente -->
+                </div>
+                <div class="items-center px-4 py-3 mt-4">
+                     <button id="confirm-tutor-assignments-btn" class="w-full px-4 py-2 bg-blue-600 text-white rounded-md">Guardar Asignaciones</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+
+  <script>
+    const APP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzbQLhqzUwwkB5snbrnuOH25yAUDSbtEewpvwcByr4PxpCLgjdUObGP0NDG_D8YE_kk/exec";
+
+    // Helper to safely attach event listeners (prevents errors if element missing)
+    function safeOn(el, event, handler) {
+        if (!el) {
+            console.warn('safeOn: elemento no encontrado para evento', event, el);
+            return;
+        }
+        el.addEventListener(event, handler);
+    }
+
+    // If certain expected elements are missing, create harmless stubs to avoid halting script
+    function makeStubElement(id) {
+        return { id: id, addEventListener: function(){}, classList: { add: function(){}, remove: function(){} }, style: {}, value: '', innerHTML: '' };
+    }
+
+    
+
+    const semesterFilter = document.getElementById("semester-filter");
+    const groupFilter = document.getElementById("group-filter");
+    const subjectFilter = document.getElementById("subject-filter");
+    const studentsTable = document.getElementById("students-table");
+    const saveAllBtn = document.getElementById("save-all-btn");
+    const messageBox = document.getElementById("message-box");
+    const settingsBtn = document.getElementById("settings-btn");
+    const dateRangeStatus = document.getElementById("date-range-status");
+    const tutorDisplay = document.getElementById('tutor-display');
+
+    // Modals
+    const superPasswordModal = document.getElementById('super-password-modal');
+    const settingsModal = document.getElementById('settings-modal');
+    const dateRangeModal = document.getElementById('date-range-modal');
+    const downloadModal = document.getElementById('download-modal');
+    const assignTutorPasswordModal = document.getElementById('assign-tutor-password-modal');
+    const assignTutorModal = document.getElementById('assign-tutor-modal');
+    const statsReportModal = document.getElementById('stats-report-modal');
+
+    // Super Delete Modal Elements
+    const superPasswordInput = document.getElementById('super-password-input');
+    const toggleSuperPassword = document.getElementById('toggle-super-password');
+    const superPasswordError = document.getElementById('super-password-error');
+    const cancelSuperDeleteBtn = document.getElementById('cancel-super-delete-btn');
+    const confirmSuperDeleteBtn = document.getElementById('confirm-super-delete-btn');
+    
+    // Settings Modal Elements
+    const closeSettingsBtn = document.getElementById('close-settings-btn');
+    const triggerSuperDeleteBtn = document.getElementById('trigger-super-delete-btn');
+    const triggerDateRangeBtn = document.getElementById('trigger-date-range-btn');
+    const triggerDownloadBtn = document.getElementById('trigger-download-btn');
+    const triggerAssignTutorBtn = document.getElementById('trigger-assign-tutor-btn');
+    let triggerStatsReportBtn = document.getElementById('trigger-stats-report-btn');
+    if (!triggerStatsReportBtn) {
+        console.warn('trigger-stats-report-btn no encontrado en DOM; se creará un stub para evitar errores.');
+        triggerStatsReportBtn = makeStubElement('trigger-stats-report-btn');
+    }
+
+    // Date Range Modal Elements
+    const startDateInput = document.getElementById('start-date-input');
+    const endDateInput = document.getElementById('end-date-input');
+    const dateRangePasswordInput = document.getElementById('date-range-password-input');
+    const toggleDateRangePassword = document.getElementById('toggle-date-range-password');
+    const dateRangeError = document.getElementById('date-range-error');
+    const cancelDateRangeBtn = document.getElementById('cancel-date-range-btn');
+    const saveDateRangeBtn = document.getElementById('save-date-range-btn');
+    const deleteDateRangeBtn = document.getElementById('delete-date-range-btn');
+    
+    // Download Modal Elements
+    const cancelDownloadBtn = document.getElementById('cancel-download-btn');
+    const downloadPasswordInput = document.getElementById('download-password-input');
+    const toggleDownloadPassword = document.getElementById('toggle-download-password');
+    const downloadError = document.getElementById('download-error');
+    const confirmDownloadBtn = document.getElementById('confirm-download-btn');
+
+    // Stats Report Modal Elements
+    const cancelStatsReportBtn = document.getElementById('cancel-stats-report-btn');
+    const confirmStatsReportBtn = document.getElementById('confirm-stats-report-btn');
+    const reportSelectionContainer = document.getElementById('report-selection-container');
+    
+    // Assign Tutor Modals Elements
+    const cancelAssignTutorPasswordBtn = document.getElementById('cancel-assign-tutor-password-btn');
+    const assignTutorPasswordInput = document.getElementById('assign-tutor-password-input');
+    const toggleAssignTutorPassword = document.getElementById('toggle-assign-tutor-password');
+    const assignTutorPasswordError = document.getElementById('assign-tutor-password-error');
+    const confirmAssignTutorPasswordBtn = document.getElementById('confirm-assign-tutor-password-btn');
+    const cancelAssignTutorBtn = document.getElementById('cancel-assign-tutor-btn');
+    const tutorAssignmentList = document.getElementById('tutor-assignment-list');
+    const confirmTutorAssignmentsBtn = document.getElementById('confirm-tutor-assignments-btn');
+    
+    // Stats elements
+    const statsContainer = document.getElementById('stats-container');
+    const statsAvg = document.getElementById('stats-avg');
+    const statsPassing = document.getElementById('stats-passing');
+    const statsFailing = document.getElementById('stats-failing');
+    const statsSd = document.getElementById('stats-sd');
+    const statsPassingPct = document.getElementById('stats-passing-pct');
+    const statsFailingPct = document.getElementById('stats-failing-pct');
+    const statsSdPct = document.getElementById('stats-sd-pct');
+
+    const eyeIcon = `<svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>`;
+    const eyeOffIcon = `<svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>`;
+
+
+    const gruposPorSemestre = {
+      1: ["1AM", "1BM", "1CM", "1DM", "1AV", "1BV", "1CV"],
+      2: ["2AM", "2BM", "2CM", "2DM", "2AV", "2BV", "2CV"],
+      3: ["3AM", "3BM", "3CM", "3DM", "3AV", "3BV", "3CV", "3RO TAE´S MATUTINO", "3RO TAE´S VESPERTINO"],
+      4: ["4AM", "4BM", "4CM", "4DM", "4AV", "4BV", "4CV", "4TO TAE´S MATUTINO", "4TO TAE´S VESPERTINO"],
+      5: ["5AM", "5BM", "5CM", "5DM", "5AV", "5BV", "5CV", "5TO TAE´S MATUTINO", "5TO TAE´S VESPERTINO"],
+      6: ["6AM", "6BM", "6CM", "6DM", "6AV", "6BV", "6CV", "6TO TAE´S MATUTINO", "6TO TAE´S VESPERTINO"],
+    };
+
+    const regularGroups = Object.values(gruposPorSemestre).flat().filter(g => !g.includes('TAE'));
+
+    // --- Initial Setup ---
+    safeOn(document, 'DOMContentLoaded', () => {
+        updateDateRangeStatus();
+        setupPasswordToggle(toggleSuperPassword, superPasswordInput);
+        setupPasswordToggle(toggleDateRangePassword, dateRangePasswordInput);
+        setupPasswordToggle(toggleDownloadPassword, downloadPasswordInput);
+        setupPasswordToggle(toggleAssignTutorPassword, assignTutorPasswordInput);
+    });
+
+    // --- Event Listeners ---
+    safeOn(semesterFilter, 'change', () => {
+      const semestre = semesterFilter.value;
+      groupFilter.innerHTML = '<option value="">Seleccionar grupo</option>';
+      if (semestre && gruposPorSemestre[semestre]) {
+        gruposPorSemestre[semestre].forEach((grupo) => {
+          const opt = document.createElement("option");
+          opt.value = grupo;
+          opt.textContent = grupo;
+          groupFilter.appendChild(opt);
+        });
+      }
+      subjectFilter.innerHTML = '<option value="">Seleccionar materia</option>';
+      studentsTable.innerHTML = "";
+      saveAllBtn.classList.add("hidden");
+      tutorDisplay.classList.add('hidden');
+      statsContainer.classList.add('hidden');
+    });
+
+    safeOn(groupFilter, 'change', fetchDataForGroup);
+
+    async function fetchDataForGroup() {
+      const grupo = groupFilter.value;
+      tutorDisplay.classList.add('hidden');
+      statsContainer.classList.add('hidden');
+      if (!grupo) {
+        subjectFilter.innerHTML = '<option value="">Seleccionar materia</option>';
+        studentsTable.innerHTML = "";
+        saveAllBtn.classList.add("hidden");
+        return;
+      }
+
+      subjectFilter.innerHTML = `<option value="">Cargando...</option>`;
+      studentsTable.innerHTML = "";
+      saveAllBtn.classList.add("hidden");
+      try {
+        const response = await fetch(`${APP_SCRIPT_URL}?grupo=${grupo}`);
+        const data = await response.json();
+        if (data.error) throw new Error(data.error);
+        processGroupData(data);
+      } catch (err) {
+        console.error("Error cargando datos:", err);
+        subjectFilter.innerHTML = '<option value="">Error al cargar</option>';
+      }
+    }
+    
+    function processGroupData(data) {
+        populateSubjects(data);
+        if (data.tutor) {
+            tutorDisplay.textContent = `Docente Tutor: ${data.tutor}`;
+            tutorDisplay.classList.remove('hidden');
+        } else {
+            tutorDisplay.classList.add('hidden');
+        }
+    }
+
+    function populateSubjects(data) {
+        subjectFilter.innerHTML = '<option value="">Seleccionar materia</option>';
+        if (data.materias) {
+          data.materias.forEach((materia) => {
+            const opt = document.createElement("option");
+            opt.value = materia.abrev;
+            opt.textContent = materia.fullName;
+            subjectFilter.appendChild(opt);
+          });
+        }
+    }
+
+    safeOn(subjectFilter, 'change', async () => {
+      const grupo = groupFilter.value;
+      const materia = subjectFilter.value;
+
+      if (!grupo || !materia) {
+        saveAllBtn.classList.add("hidden");
+        studentsTable.innerHTML = "";
+        statsContainer.classList.add('hidden');
+        return;
+      }
+      try {
+        const response = await fetch(`${APP_SCRIPT_URL}?grupo=${grupo}&materia=${materia}`);
+        const data = await response.json();
+        if (data.error) throw new Error(data.error);
+        if(data.alumnos){
+          displayStudents(data.alumnos);
+          checkDateAndToggleButton();
+        }
+      } catch (err) {
+        console.error("Error cargando calificaciones:", err);
+      }
+    });
+    
+    safeOn(saveAllBtn, 'click', () => {
+      if (!isDateInRange()) {
+          mostrarMensaje("Acción no permitida. Fuera del periodo de calificaciones.", true);
+          return;
+      }
+      const grupo = groupFilter.value;
+      const materia = subjectFilter.value;
+      const inputs = studentsTable.querySelectorAll("input");
+      let allValid = true;
+
+      inputs.forEach(input => {
+        const value = input.value.toUpperCase().trim();
+        input.classList.remove("border-red-500");
+        if (value === "") return;
+        const num = parseInt(value, 10);
+        const isWholeNumber = /^\d+$/.test(value);
+        const isValidNumber = !isNaN(num) && num >= 0 && num <= 100 && isWholeNumber;
+        const isValidString = ["SD", "AC", "NA"].includes(value);
+        if (!isValidNumber && !isValidString) {
+            input.classList.add("border-red-500");
+            allValid = false;
+        }
+      });
+
+      if (!allValid) {
+        mostrarMensaje("Algunas calificaciones son inválidas. Por favor, corrígelas.", true);
+        return;
+      }
+
+      const calificaciones = [];
+      inputs.forEach(input => {
+        const value = input.value.trim();
+        if (value) {
+            const alumno = input.dataset.alumno;
+            const num = parseInt(value, 10);
+            if (!isNaN(num) && /^\d+$/.test(value)) {
+                calificaciones.push({ alumno, calificacion: num });
+            } else {
+                calificaciones.push({ alumno, calificacion: value.toUpperCase() });
+            }
+        }
+      });
+
+      if (calificaciones.length > 0) {
+        guardarTodasLasCalificaciones(grupo, materia, calificaciones);
+      } else {
+        mostrarMensaje("No se ingresaron nuevas calificaciones para guardar.");
+      }
+    });
+
+    // --- Modal Logic ---
+    safeOn(settingsBtn, 'click', () => {
+        settingsModal.classList.remove('hidden');
+    });
+
+    safeOn(closeSettingsBtn, 'click', () => {
+        settingsModal.classList.add('hidden');
+    });
+    
+    safeOn(triggerDateRangeBtn, 'click', () => {
+        startDateInput.value = localStorage.getItem('gradeStartDate') || '';
+        endDateInput.value = localStorage.getItem('gradeEndDate') || '';
+        settingsModal.classList.add('hidden');
+        dateRangeModal.classList.remove('hidden');
+    });
+    
+    safeOn(cancelDateRangeBtn, 'click', () => {
+        dateRangeModal.classList.add('hidden');
+        dateRangePasswordInput.value = '';
+        dateRangeError.classList.add('hidden');
+    });
+
+    safeOn(deleteDateRangeBtn, 'click', () => {
+        const password = dateRangePasswordInput.value;
+        dateRangeError.classList.add('hidden');
+
+        if ((password || '').trim().toUpperCase() !== 'TUTOEPRLB') {
+            dateRangeError.textContent = 'Contraseña incorrecta para eliminar.';
+            dateRangeError.classList.remove('hidden');
+            return;
+        }
+
+        localStorage.removeItem('gradeStartDate');
+        localStorage.removeItem('gradeEndDate');
+        
+        mostrarMensaje('Periodo de captura eliminado. La captura está abierta permanentemente.');
+        
+        dateRangeModal.classList.add('hidden');
+        dateRangePasswordInput.value = '';
+        updateDateRangeStatus();
+        checkDateAndToggleButton();
+    });
+
+    safeOn(saveDateRangeBtn, 'click', () => {
+        const password = dateRangePasswordInput.value;
+        const startDate = startDateInput.value;
+        const endDate = endDateInput.value;
+        dateRangeError.classList.add('hidden');
+
+        if ((password || '').trim().toUpperCase() !== 'TUTOEPRLB') {
+            dateRangeError.textContent = 'Contraseña incorrecta.';
+            dateRangeError.classList.remove('hidden');
+            return;
+        }
+        
+        if (!startDate || !endDate || new Date(startDate) > new Date(endDate)) {
+            dateRangeError.textContent = 'El rango de fechas no es válido.';
+            dateRangeError.classList.remove('hidden');
+            return;
+        } 
+        
+        localStorage.setItem('gradeStartDate', startDate);
+        localStorage.setItem('gradeEndDate', endDate);
+        mostrarMensaje('Periodo de calificaciones guardado exitosamente.');
+        
+        dateRangeModal.classList.add('hidden');
+        dateRangePasswordInput.value = '';
+        updateDateRangeStatus();
+        checkDateAndToggleButton();
+    });
+    
+    safeOn(triggerSuperDeleteBtn, 'click', () => {
+        settingsModal.classList.add('hidden');
+        superPasswordModal.classList.remove('hidden');
+    });
+    
+    safeOn(cancelSuperDeleteBtn, 'click', () => {
+        superPasswordModal.classList.add('hidden');
+        superPasswordInput.value = '';
+        superPasswordError.classList.add('hidden');
+    });
+    
+    safeOn(confirmSuperDeleteBtn, 'click', () => {
+        if (String(superPasswordInput.value || '').trim().toUpperCase() === 'EPRLBTUTO') {
+            borrarTodoElCiclo();
+        } else {
+            superPasswordError.classList.remove('hidden');
+        }
+    });
+    
+    safeOn(triggerStatsReportBtn, 'click', async () => {
+        settingsModal.classList.add('hidden');
+        statsReportModal.classList.remove('hidden');
+        reportSelectionContainer.innerHTML = '<p class="text-center">Cargando grupos y materias...</p>';
+        try {
+            const response = await fetch(`${APP_SCRIPT_URL}?action=getReportData`);
+            const data = await response.json();
+            if (data.error) throw new Error(data.error);
+            populateReportSelection(data.reportData);
+        } catch (err) {
+            console.error("Error al cargar datos para reporte:", err);
+            reportSelectionContainer.innerHTML = `<p class="text-center text-red-500">Error: ${err.message}</p>`;
+        }
+    });
+
+    function populateReportSelection(reportData) {
+        reportSelectionContainer.innerHTML = '';
+        Object.keys(reportData).sort().forEach(group => {
+            const groupDiv = document.createElement('div');
+            groupDiv.className = 'mb-4';
+            const groupLabel = document.createElement('h4');
+            groupLabel.className = 'font-bold text-lg mb-2';
+            groupLabel.textContent = group;
+            groupDiv.appendChild(groupLabel);
+            
+            const subjectsContainer = document.createElement('div');
+            subjectsContainer.className = 'grid grid-cols-2 gap-2';
+            
+            reportData[group].forEach(subject => {
+                const label = document.createElement('label');
+                label.className = 'flex items-center space-x-2';
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.value = `${group}|${subject.abrev}`;
+                checkbox.className = 'h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500';
+                const span = document.createElement('span');
+                span.textContent = subject.fullName;
+                label.appendChild(checkbox);
+                label.appendChild(span);
+                subjectsContainer.appendChild(label);
+            });
+
+            groupDiv.appendChild(subjectsContainer);
+            reportSelectionContainer.appendChild(groupDiv);
+        });
+    }
+
+    safeOn(cancelStatsReportBtn, 'click', () => {
+        statsReportModal.classList.add('hidden');
+    });
+    
+    safeOn(confirmStatsReportBtn, 'click', async () => {
+        const checkboxes = reportSelectionContainer.querySelectorAll('input[type="checkbox"]:checked');
+        if (checkboxes.length === 0) {
+            alert('Por favor, seleccione al menos una materia para generar el reporte.');
+            return;
+        }
+
+        const selections = Array.from(checkboxes).map(cb => {
+            const [group, subject] = cb.value.split('|');
+            return { group, subject };
+        });
+
+        confirmStatsReportBtn.disabled = true;
+        confirmStatsReportBtn.textContent = 'Generando...';
+        
+        try {
+            const response = await fetch(APP_SCRIPT_URL, {
+                method: 'POST',
+                body: JSON.stringify({ action: 'generateStatsReport', selections: selections }),
+            });
+            const data = await response.json();
+            if (data.error) throw new Error(data.error);
+
+            const blob = new Blob([data.csvData], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", "Reporte_Estadisticas.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            statsReportModal.classList.add('hidden');
+
+        } catch (err) {
+            alert(`Error al generar el reporte: ${err.message}`);
+        } finally {
+            confirmStatsReportBtn.disabled = false;
+            confirmStatsReportBtn.textContent = 'Generar y Descargar Reporte';
+        }
+    });
+    
+    safeOn(triggerDownloadBtn, 'click', () => {
+        settingsModal.classList.add('hidden');
+        downloadModal.classList.remove('hidden');
+    });
+
+    safeOn(cancelDownloadBtn, 'click', () => {
+        downloadModal.classList.add('hidden');
+        downloadPasswordInput.value = '';
+        downloadError.classList.add('hidden');
+    });
+    
+    safeOn(confirmDownloadBtn, 'click', async () => {
+        const password = downloadPasswordInput.value;
+        const partialRadio = document.querySelector('input[name="partial"]:checked');
+        downloadError.classList.add('hidden');
+
+        if ((password || '').trim().toUpperCase() !== 'CALIFTUTO') {
+            downloadError.textContent = 'Contraseña incorrecta.';
+            downloadError.classList.remove('hidden');
+            return;
+        }
+
+        if (!partialRadio) {
+            downloadError.textContent = 'Debe seleccionar un parcial.';
+            downloadError.classList.remove('hidden');
+            return;
+        }
+        
+        confirmDownloadBtn.disabled = true;
+        confirmDownloadBtn.textContent = 'Descargando...';
+
+        try {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = today.getMonth(); // 0-11 (Enero es 0)
+            const cycleLetter = month >= 7 ? 'B' : 'A'; // Agosto (mes 7) a Diciembre es B
+            const cycle = `${year}${cycleLetter}`;
+            const partial = partialRadio.value;
+            const filename = `${partial}_${cycle}.xlsx`;
+            
+            const exportUrl = 'https://docs.google.com/spreadsheets/d/1RBd0srYt0ImGHD3lfvyZsILB-uZVl9qnT614HDfbhU0/export?format=xlsx';
+            
+            const response = await fetch(exportUrl);
+            if (!response.ok) {
+                throw new Error('No se pudo obtener el archivo. Verifique que sea público.');
+            }
+            const blob = await response.blob();
+
+            const url = window.URL.createObjectURL(blob);
+            const downloadLink = document.createElement('a');
+            downloadLink.href = url;
+            downloadLink.download = filename;
+            
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+            
+            window.URL.revokeObjectURL(url);
+
+            downloadModal.classList.add('hidden');
+        } catch (error) {
+            console.error('Error en la descarga:', error);
+            downloadError.textContent = 'Error al descargar. Verifique que el archivo sea público.';
+            downloadError.classList.remove('hidden');
+        } finally {
+            confirmDownloadBtn.disabled = false;
+            confirmDownloadBtn.textContent = 'Descargar Archivo';
+            downloadPasswordInput.value = '';
+            if(partialRadio) partialRadio.checked = false;
+        }
+    });
+
+    // --- Assign Tutor Logic ---
+    safeOn(triggerAssignTutorBtn, 'click', () => {
+        settingsModal.classList.add('hidden');
+        assignTutorPasswordModal.classList.remove('hidden');
+    });
+
+    safeOn(cancelAssignTutorPasswordBtn, 'click', () => {
+        assignTutorPasswordModal.classList.add('hidden');
+        assignTutorPasswordInput.value = '';
+        assignTutorPasswordError.classList.add('hidden');
+    });
+    
+    safeOn(confirmAssignTutorPasswordBtn, 'click', async () => {
+        assignTutorPasswordError.classList.add('hidden');
+        if (String(assignTutorPasswordInput.value || '').trim().toUpperCase() === 'ASIGTUTO') {
+            assignTutorPasswordModal.classList.add('hidden');
+            assignTutorPasswordInput.value = '';
+            
+            assignTutorModal.classList.remove('hidden');
+            tutorAssignmentList.innerHTML = '<p class="text-center">Cargando datos de tutores...</p>';
+            
+            try {
+                const response = await fetch(`${APP_SCRIPT_URL}?action=getTutorData`);
+                const data = await response.json();
+                if(data.error){ throw new Error(data.error); }
+                
+                populateTutorAssignmentModal(data.tutors, data.assignments);
+
+            } catch(err) {
+                console.error("Error al cargar datos de tutores", err);
+                tutorAssignmentList.innerHTML = `<p class="text-center text-red-500">Error: ${err.message}</p>`;
+            }
+
+        } else {
+            assignTutorPasswordError.classList.remove('hidden');
+        }
+    });
+    
+    function populateTutorAssignmentModal(tutors, assignments) {
+        tutorAssignmentList.innerHTML = '';
+        regularGroups.forEach(group => {
+            const div = document.createElement('div');
+            div.className = 'flex items-center justify-between';
+            
+            const label = document.createElement('label');
+            label.textContent = group;
+            label.className = 'font-medium';
+            
+            const select = document.createElement('select');
+            select.className = 'mt-1 block w-1/2 rounded-md border-gray-300 shadow-sm';
+            select.dataset.group = group;
+            
+            let optionsHtml = '<option value="">Sin Asignar</option>';
+            tutors.forEach(tutor => {
+                const isSelected = assignments[group] === tutor ? 'selected' : '';
+                optionsHtml += `<option value="${tutor}" ${isSelected}>${tutor}</option>`;
+            });
+            select.innerHTML = optionsHtml;
+            
+            div.appendChild(label);
+            div.appendChild(select);
+            tutorAssignmentList.appendChild(div);
+        });
+    }
+    
+    safeOn(cancelAssignTutorBtn, 'click', () => {
+        assignTutorModal.classList.add('hidden');
+    });
+
+    safeOn(confirmTutorAssignmentsBtn, 'click', handleSaveTutorAssignments);
+    
+    async function handleSaveTutorAssignments() {
+        const selects = tutorAssignmentList.querySelectorAll('select');
+        const assignments = {};
+        selects.forEach(select => {
+            assignments[select.dataset.group] = select.value;
+        });
+        
+        try {
+            confirmTutorAssignmentsBtn.disabled = true;
+            confirmTutorAssignmentsBtn.textContent = 'Guardando...';
+            const response = await fetch(APP_SCRIPT_URL, {
+                method: 'POST',
+                body: JSON.stringify({ action: 'assignTutors', assignments: assignments }),
+            });
+            const data = await response.json();
+            if (data.success) {
+                mostrarMensaje('Asignaciones de tutores guardadas con éxito.');
+            } else {
+                throw new Error(data.error);
+            }
+        } catch (err) {
+            mostrarMensaje(`Error al guardar: ${err.message}`, true);
+        } finally {
+            assignTutorModal.classList.add('hidden');
+            confirmTutorAssignmentsBtn.disabled = false;
+            confirmTutorAssignmentsBtn.textContent = 'Guardar Asignaciones';
+        }
+    }
+
+
+    // --- Core Functions ---
+    function setupPasswordToggle(toggleBtn, passwordInput) {
+        if (!toggleBtn || !passwordInput) return;
+        toggleBtn.innerHTML = eyeIcon; 
+        safeOn(toggleBtn, 'click', () => {
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleBtn.innerHTML = eyeOffIcon;
+            } else {
+                passwordInput.type = 'password';
+                toggleBtn.innerHTML = eyeIcon;
+            }
+        });
+    }
+    
+    function isDateInRange() {
+        const startDateStr = localStorage.getItem('gradeStartDate');
+        const endDateStr = localStorage.getItem('gradeEndDate');
+        if (!startDateStr || !endDateStr) return true;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const startDate = new Date(startDateStr);
+        startDate.setMinutes(startDate.getMinutes() + startDate.getTimezoneOffset());
+        const endDate = new Date(endDateStr);
+        endDate.setMinutes(endDate.getMinutes() + endDate.getTimezoneOffset());
+        return today >= startDate && today <= endDate;
+    }
+    
+    function checkDateAndToggleButton() {
+        if (studentsTable.innerHTML.trim() === '') {
+            saveAllBtn.classList.add("hidden");
+            return;
+        }
+        if (isDateInRange()) {
+            saveAllBtn.classList.remove("hidden");
+        } else {
+            saveAllBtn.classList.add("hidden");
+            mostrarMensaje("Fuera del periodo para subir calificaciones.", true);
+        }
+    }
+
+    function updateDateRangeStatus() {
+        const startDateStr = localStorage.getItem('gradeStartDate');
+        const endDateStr = localStorage.getItem('gradeEndDate');
+        if (startDateStr && endDateStr) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            const startDate = new Date(startDateStr);
+            startDate.setMinutes(startDate.getMinutes() + startDate.getTimezoneOffset());
+            const endDate = new Date(endDateStr);
+            endDate.setMinutes(endDate.getMinutes() + endDate.getTimezoneOffset());
+            dateRangeStatus.innerHTML = `Periodo de captura activo: <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full">${startDate.toLocaleDateString('es-MX', options)}</span> al <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full">${endDate.toLocaleDateString('es-MX', options)}</span>`;
+        } else {
+            dateRangeStatus.textContent = 'Periodo de captura abierto permanentemente.';
+        }
+    }
+    
+    async function borrarTodoElCiclo() {
+        try {
+            const response = await fetch(APP_SCRIPT_URL, {
+                method: "POST",
+                body: JSON.stringify({ action: 'deleteAllSheets' }),
+            });
+            const data = await response.json();
+            if (data.success) {
+                const inputs = studentsTable.querySelectorAll("input");
+                inputs.forEach(input => input.value = '');
+                mostrarMensaje(data.message || "Todas las calificaciones han sido borradas.");
+            } else {
+                mostrarMensaje(`❌ Error: ${data.error}`, true);
+            }
+        } catch (err) {
+            mostrarMensaje("❌ Error crítico durante el borrado total.", true);
+        } finally {
+            superPasswordModal.classList.add('hidden');
+            superPasswordInput.value = '';
+        }
+    }
+    
+    function displayStudents(alumnos) {
+      studentsTable.innerHTML = "";
+      alumnos.forEach((item, index) => {
+        const row = document.createElement("tr");
+        const inputId = `grade-input-${index}`;
+        row.innerHTML = `
+          <td class="px-4 py-2 text-sm text-gray-500 font-medium">${index + 1}</td>
+          <td class="px-4 py-2 text-sm text-gray-700">${item.nombre}</td>
+          <td class="px-4 py-2">
+            <input type="text" id="${inputId}" data-alumno="${item.nombre}" value="${item.calificacion != null ? item.calificacion : ""}"
+              class="w-24 border rounded px-2 py-1" maxlength="3"/>
+          </td>
+        `;
+        studentsTable.appendChild(row);
+        document.getElementById(inputId).addEventListener('blur', validateGradeInput);
+      });
+      calculateAndDisplayStats(alumnos);
+    }
+    
+    function calculateAndDisplayStats(alumnos) {
+        if (!alumnos || alumnos.length === 0) {
+            statsContainer.classList.add('hidden');
+            return;
+        }
+        let totalForAverage = 0;
+        let countForAverage = 0;
+        let passingCount = 0;
+        let failingCount = 0;
+        let sdCount = 0;
+
+        alumnos.forEach(item => {
+            const grade = item.calificacion;
+            const gradeStr = String(grade).toUpperCase();
+
+            if (grade !== null && grade !== undefined && grade !== '' && !isNaN(parseFloat(grade)) && isFinite(grade)) {
+                const numericGrade = parseFloat(grade);
+                totalForAverage += numericGrade;
+                countForAverage++;
+                if (numericGrade > 59) {
+                    passingCount++;
+                } else {
+                    failingCount++;
+                }
+            } else if (gradeStr === 'AC') {
+                passingCount++;
+            } else if (gradeStr === 'NA') {
+                failingCount++;
+            } else if (gradeStr === 'SD') {
+                sdCount++;
+            }
+        });
+
+        const average = countForAverage > 0 ? (totalForAverage / countForAverage).toFixed(1) : 'N/A';
+        const totalStudents = alumnos.length;
+        const passingPercentage = totalStudents > 0 ? ((passingCount / totalStudents) * 100).toFixed(1) : '0.0';
+        const failingPercentage = totalStudents > 0 ? ((failingCount / totalStudents) * 100).toFixed(1) : '0.0';
+        const sdPercentage = totalStudents > 0 ? ((sdCount / totalStudents) * 100).toFixed(1) : '0.0';
+
+        statsAvg.textContent = average;
+        statsPassing.textContent = passingCount;
+        statsPassingPct.textContent = `(${passingPercentage}%)`;
+        statsFailing.textContent = failingCount;
+        statsFailingPct.textContent = `(${failingPercentage}%)`;
+        statsSd.textContent = sdCount;
+        statsSdPct.textContent = `(${sdPercentage}%)`;
+
+        statsContainer.classList.remove('hidden');
+    }
+
+    function validateGradeInput(event) {
+        const input = event.target;
+        const value = input.value.toUpperCase().trim();
+        if (value === "") {
+            input.classList.remove("border-red-500");
+            return;
+        }
+        const num = parseInt(value, 10);
+        const isWholeNumber = /^\d+$/.test(value);
+        const isValidNumber = !isNaN(num) && num >= 0 && num <= 100 && isWholeNumber;
+        const isValidString = ["SD", "AC", "NA"].includes(value);
+
+        if (isValidNumber || isValidString) {
+            input.classList.remove("border-red-500");
+            input.value = value;
+        } else {
+            input.classList.add("border-red-500");
+        }
+    }
+    
+    async function guardarTodasLasCalificaciones(grupo, materia, calificaciones) {
+      try {
+        const response = await fetch(APP_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ grupo, materia, calificaciones }),
+        });
+        const data = await response.json();
+        if (data.success) {
+          mostrarMensaje("Guardado con éxito");
+          const inputs = studentsTable.querySelectorAll("input");
+          const updatedAlumnos = [];
+          inputs.forEach(input => {
+              updatedAlumnos.push({
+                  nombre: input.dataset.alumno,
+                  calificacion: input.value
+              });
+          });
+          calculateAndDisplayStats(updatedAlumnos);
+        } else {
+          mostrarMensaje(`❌ Error: ${data.error}`, true);
+        }
+      } catch (err) {
+        mostrarMensaje("❌ Error al guardar calificaciones", true);
+        console.error(err);
+      }
+    }
+
+    function mostrarMensaje(msg, error = false) {
+      messageBox.textContent = msg;
+      messageBox.className =
+        "mt-6 p-4 rounded-lg font-semibold text-center " +
+        (error ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700");
+      messageBox.classList.remove("hidden");
+      setTimeout(() => messageBox.classList.add("hidden"), 4000);
+    }
+  </script>
+
+<!-- START: Date-range server sync helpers v2 (added by assistant) -->
+<script>
+// REPLACE this with your deployed Apps Script Web App /exec URL (keep quotes)
+const APP_SCRIPT_URL = 'REPLACE_WITH_YOUR_WEB_APP_URL';
+
+async function getServerDateRange() {
+  try {
+    const resp = await fetch(`${APP_SCRIPT_URL}?action=getDateRange`, {cache: 'no-store'});
+    const data = await resp.json();
+    return data;
+  } catch (err) {
+    console.warn("getServerDateRange failed, using localStorage fallback:", err);
+    return {
+      startDate: localStorage.getItem('gradeStartDate') || null,
+      endDate: localStorage.getItem('gradeEndDate') || null
+    };
+  }
+}
+
+async function saveServerDateRange(startDate, endDate, password) {
+  try {
+    const resp = await fetch(APP_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'setDateRange', startDate, endDate, password })
+    });
+    const data = await resp.json();
+    if (!resp.ok || data.error) throw new Error(data.error || 'Error saving on server');
+    localStorage.setItem('gradeStartDate', startDate);
+    localStorage.setItem('gradeEndDate', endDate);
+    applyDateRangeToUI(startDate, endDate);
+    return { success: true, data };
+  } catch (err) {
+    console.warn("saveServerDateRange failed, saving to localStorage only:", err);
+    localStorage.setItem('gradeStartDate', startDate);
+    localStorage.setItem('gradeEndDate', endDate);
+    applyDateRangeToUI(startDate, endDate);
+    return { success: false, error: err.message };
+  }
+}
+
+async function deleteServerDateRange(password) {
+  try {
+    const resp = await fetch(APP_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'deleteDateRange', password })
+    });
+    const data = await resp.json();
+    if (!resp.ok || data.error) throw new Error(data.error || 'Error deleting on server');
+    localStorage.removeItem('gradeStartDate');
+    localStorage.removeItem('gradeEndDate');
+    applyDateRangeToUI(null, null);
+    return { success: true, data };
+  } catch (err) {
+    console.warn("deleteServerDateRange failed, removing from localStorage only:", err);
+    localStorage.removeItem('gradeStartDate');
+    localStorage.removeItem('gradeEndDate');
+    applyDateRangeToUI(null, null);
+    return { success: false, error: err.message };
+  }
+}
+
+function applyDateRangeToUI(start, end) {
+  const badge = document.getElementById('dateRangeBadge');
+  if (badge) {
+    if (start && end) badge.textContent = `Periodo activo: ${start} → ${end}`;
+    else badge.textContent = 'Periodo no establecido';
+  }
+  const startInput = document.getElementById('startDateInput');
+  const endInput = document.getElementById('endDateInput');
+  if (startInput) startInput.value = start || '';
+  if (endInput) endInput.value = end || '';
+  document.dispatchEvent(new CustomEvent('periodLoaded', { detail: { start, end } }));
+  if (typeof window.updateDateRangeStatus === 'function') {
+    try { window.updateDateRangeStatus(); } catch(e){ console.warn(e); }
+  }
+}
+
+function createDebugPanel() {
+  if (document.getElementById('periodDebugPanel')) return;
+  const panel = document.createElement('div');
+  panel.id = 'periodDebugPanel';
+  panel.style.position = 'fixed';
+  panel.style.right = '12px';
+  panel.style.bottom = '12px';
+  panel.style.zIndex = 99999;
+  panel.style.background = 'white';
+  panel.style.border = '1px solid #ccc';
+  panel.style.padding = '8px';
+  panel.style.fontSize = '12px';
+  panel.style.boxShadow = '0 2px 6px rgba(0,0,0,0.2)';
+  panel.innerHTML = `
+    <div><strong>Periodo DEBUG</strong></div>
+    <div id="dbgServer">Server: -</div>
+    <div id="dbgLocal">Local: -</div>
+    <div style="margin-top:6px"><button id="dbgGet">Test GET</button> <button id="dbgPost">Test POST</button> <button id="dbgDel">Test DEL</button></div>
+    <div id="dbgMsg" style="margin-top:6px;color:#444;"></div>
+  `;
+  document.body.appendChild(panel);
+
+  document.getElementById('dbgGet').onclick = async () => {
+    try {
+      const r = await getServerDateRange();
+      document.getElementById('dbgServer').textContent = 'Server: ' + JSON.stringify(r);
+      document.getElementById('dbgLocal').textContent = 'Local: ' + JSON.stringify({ startDate: localStorage.getItem('gradeStartDate'), endDate: localStorage.getItem('gradeEndDate') });
+      document.getElementById('dbgMsg').textContent = 'GET OK';
+    } catch(e){ document.getElementById('dbgMsg').textContent = 'GET ERROR: '+e.message; }
+  };
+  document.getElementById('dbgPost').onclick = async () => {
+    try {
+      const s = new Date().toISOString().slice(0,10);
+      const e = s;
+      const res = await saveServerDateRange(s,e,'TUTOEPRLB');
+      document.getElementById('dbgMsg').textContent = 'POST: '+JSON.stringify(res);
+    } catch(e){ document.getElementById('dbgMsg').textContent = 'POST ERROR: '+e.message; }
+  };
+  document.getElementById('dbgDel').onclick = async () => {
+    try {
+      const res = await deleteServerDateRange('TUTOEPRLB');
+      document.getElementById('dbgMsg').textContent = 'DEL: '+JSON.stringify(res);
+    } catch(e){ document.getElementById('dbgMsg').textContent = 'DEL ERROR: '+e.message; }
+  };
+}
+
+(function listenAndIntercept(){
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initDateRangeSync);
+  } else {
+    initDateRangeSync();
+  }
+
+  async function initDateRangeSync(){
+    createDebugPanel();
+    const serverRange = await getServerDateRange();
+    if (serverRange && serverRange.startDate && serverRange.endDate) {
+      localStorage.setItem('gradeStartDate', serverRange.startDate);
+      localStorage.setItem('gradeEndDate', serverRange.endDate);
+      applyDateRangeToUI(serverRange.startDate, serverRange.endDate);
+    } else {
+      const s = localStorage.getItem('gradeStartDate');
+      const e = localStorage.getItem('gradeEndDate');
+      applyDateRangeToUI(s, e);
+    }
+
+    (function interceptLocalStorage(){
+      const origSet = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(key, value) {
+        origSet.apply(this, arguments);
+        if (key === 'gradeStartDate' || key === 'gradeEndDate') {
+          setTimeout(async ()=>{
+            const server = await getServerDateRange();
+            if (server && server.startDate && server.endDate) {
+              origSet.call(localStorage, 'gradeStartDate', server.startDate);
+              origSet.call(localStorage, 'gradeEndDate', server.endDate);
+              applyDateRangeToUI(server.startDate, server.endDate);
+              document.getElementById('dbgMsg') && (document.getElementById('dbgMsg').textContent = 'Intercepted local change and re-applied server value');
+            }
+          }, 250);
+        }
+      };
+    })();
+  }
+})();
+</script>
+<!-- END: Date-range server sync helpers v2 -->
+
+</body>
+</html>
